@@ -1,0 +1,19 @@
+{
+  "name": "amer-karim-thermocouple-and-emf",
+  "version": "1.0.0",
+  "description": "The thermocouple as a quadratic in the temperature difference: the two constants from a calibration, the emf at any temperature, and the neutral and inversion temperatures - an Arabic physics study tool",
+  "main": "lib.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "physics",
+    "thermocouple",
+    "emf",
+    "thermoelectric",
+    "arabic",
+    "thanawiya"
+  ],
+  "author": "Amer Karim",
+  "license": "MIT"
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الترموكوبل والقوة الدافعة الكهربية - Amer Karim</title>
+<style>
+:root{--bg:#0a111d;--card:#141f2f;--line:#243349;--ink:#e9eff8;--dim:#94a5be;--acc:#fb923c;--good:#34d399;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+header{padding:28px 18px 8px;text-align:center}
+h1{margin:0 0 6px;font-size:1.45rem}
+.sub{color:var(--dim);font-size:.92rem;margin:0}
+main{max-width:940px;margin:0 auto;padding:14px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:1.05rem;color:var(--acc)}
+label{display:block;font-size:.9rem;color:var(--dim);margin:10px 0 4px}
+input[type=number]{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#0d1726;color:var(--ink);font-size:1rem}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>div{flex:1 1 165px}
+button{background:var(--acc);color:#261200;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:12px}
+button:hover{filter:brightness(1.08)}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.95rem}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:.85rem}
+td.v{font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.err{color:var(--bad);font-size:.9rem;min-height:1.2em;margin-top:8px}
+footer{text-align:center;color:var(--dim);font-size:.82rem;padding:8px 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>الترموكوبل والقوة الدافعة الكهربية</h1>
+  <p class="sub">المعاملان من معايرتين، الجهد عند أي فرق حرارة، ودرجتا الحياد والانعكاس</p>
+</header>
+<main>
+  <div class="card">
+    <h2>المعايرة بنقطتين</h2>
+    <div class="row">
+      <div><label for="t1">فرق الحرارة الأول (درجة)</label><input type="number" id="t1" value="100" step="1" min="1"></div>
+      <div><label for="e1">الجهد المقاس (ملي فولت)</label><input type="number" id="e1" value="4.75" step="0.01"></div>
+    </div>
+    <div class="row">
+      <div><label for="t2">فرق الحرارة التاني (درجة)</label><input type="number" id="t2" value="300" step="1" min="1"></div>
+      <div><label for="e2">الجهد المقاس (ملي فولت)</label><input type="number" id="e2" value="12.75" step="0.01"></div>
+    </div>
+    <button id="go">احسب</button>
+    <div class="err" id="err"></div>
+    <table>
+      <tr><th>البند</th><th>القيمة</th></tr>
+      <tr><td>معامل الدرجة الأولى</td><td class="v"><span class="ltr" id="o-alpha">-</span></td></tr>
+      <tr><td>معامل الدرجة التانية</td><td class="v"><span class="ltr" id="o-beta">-</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>الجهد عند فرق حرارة معين</h2>
+    <div class="row">
+      <div><label for="dt">فرق الحرارة (درجة)</label><input type="number" id="dt" value="150" step="1" min="0"></div>
+    </div>
+    <table>
+      <tr><th>البند</th><th>القيمة</th></tr>
+      <tr><td>الجهد</td><td class="v"><span class="ltr" id="e-out">-</span></td></tr>
+      <tr><td>الحساسية عند هذه الدرجة</td><td class="v"><span class="ltr" id="e-sens">-</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>درجة الحياد والانعكاس</h2>
+    <table>
+      <tr><th>البند</th><th>القيمة</th></tr>
+      <tr><td>درجة الحياد</td><td class="v"><span class="ltr" id="n-t">-</span></td></tr>
+      <tr><td>أقصى جهد</td><td class="v"><span class="ltr" id="n-e">-</span></td></tr>
+      <tr><td>درجة الانعكاس</td><td class="v"><span class="ltr" id="n-i">-</span></td></tr>
+    </table>
+  </div>
+</main>
+<footer>Amer Karim - أداة تعليمية للفيزياء.</footer>
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function fmt(n, d) { return Number(n).toFixed(d === undefined ? 4 : d); }
+  var cal = null;
+
+  function run() {
+    $('err').textContent = '';
+    cal = null;
+
+    try {
+      cal = Thermocouple.fromTwoPoints({
+        deltaT1: Number($('t1').value),
+        emf1: Number($('e1').value),
+        deltaT2: Number($('t2').value),
+        emf2: Number($('e2').value)
+      });
+      $('o-alpha').textContent = fmt(cal.alpha, 6) + ' ملي فولت/درجة';
+      $('o-beta').textContent = cal.beta.toExponential(4) + ' ملي فولت/درجة²';
+    } catch (e) {
+      $('o-alpha').textContent = '-';
+      $('o-beta').textContent = '-';
+      $('err').textContent = e.message;
+    }
+
+    if (!cal) {
+      $('e-out').textContent = '-';
+      $('e-sens').textContent = '-';
+      $('n-t').textContent = '-';
+      $('n-e').textContent = '-';
+      $('n-i').textContent = '-';
+      return;
+    }
+
+    try {
+      var e = Thermocouple.emfAt({ alpha: cal.alpha, beta: cal.beta, deltaT: Number($('dt').value) });
+      $('e-out').textContent = fmt(e.emf, 4) + ' ملي فولت';
+      $('e-sens').textContent = fmt(e.sensitivity, 6) + ' ملي فولت/درجة';
+    } catch (e2) {
+      $('e-out').textContent = '-';
+      $('e-sens').textContent = '-';
+      $('err').textContent = e2.message;
+    }
+
+    try {
+      var n = Thermocouple.neutral({ alpha: cal.alpha, beta: cal.beta });
+      $('n-t').textContent = fmt(n.neutralDeltaT, 1) + ' درجة';
+      $('n-e').textContent = fmt(n.maxEmf, 4) + ' ملي فولت';
+      $('n-i').textContent = fmt(n.inversionDeltaT, 1) + ' درجة';
+    } catch (e3) {
+      $('n-t').textContent = '-';
+      $('n-e').textContent = '-';
+      $('n-i').textContent = '-';
+      $('err').textContent = e3.message;
+    }
+  }
+
+  $('go').addEventListener('click', run);
+  var inputs = document.querySelectorAll('input[type=number]');
+  for (var i = 0; i < inputs.length; i++) inputs[i].addEventListener('change', run);
+  run();
+})();
+</script>
+</body>
+</html>
